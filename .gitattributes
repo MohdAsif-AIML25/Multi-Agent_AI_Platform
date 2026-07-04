@@ -1,0 +1,6 @@
+# Normalise line endings: everything text is stored as LF in the repo.
+# Prevents "all files modified" noise between Windows and Linux.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
