@@ -8,7 +8,7 @@ singleton that is trivially overridable in tests via dependency injection.
 from enum import Enum
 from functools import lru_cache
 
-from pydantic import Field, PostgresDsn, RedisDsn, field_validator
+from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -56,10 +56,16 @@ class Settings(BaseSettings):
         description="Redis connection string used for cache and short-term memory.",
     )
 
+    # --- Security / JWT -------------------------------------------------
+    jwt_secret_key: str = Field(
+        default="dev-only-secret-change-me-0123456789abcdef",
+        description="HS256 signing key. MUST be overridden outside local/test.",
+    )
+    access_token_expire_minutes: int = 15
+    refresh_token_expire_days: int = 7
+
     # --- LLM providers -------------------------------------------------
     # Groq is the primary provider (free tier, fast inference).
-    # OpenAI/Anthropic keys are optional and enable the provider factory
-    # to switch models without code changes (added in a later stage).
     groq_api_key: str = Field(default="", description="Groq API key (primary LLM).")
     openai_api_key: str = Field(default="", description="Optional OpenAI key.")
     anthropic_api_key: str = Field(default="", description="Optional Anthropic key.")
@@ -78,6 +84,16 @@ class Settings(BaseSettings):
         if upper not in allowed:
             raise ValueError(f"log_level must be one of {sorted(allowed)}")
         return upper
+
+    @model_validator(mode="after")
+    def _forbid_default_secret_in_production(self) -> "Settings":
+        """Fail fast at boot rather than run production with a known key."""
+        if (
+            self.environment == Environment.PRODUCTION
+            and self.jwt_secret_key == "dev-only-secret-change-me-0123456789abcdef"
+        ):
+            raise ValueError("JWT_SECRET_KEY must be set in production")
+        return self
 
     @property
     def is_production(self) -> bool:

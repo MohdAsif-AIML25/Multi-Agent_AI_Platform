@@ -12,11 +12,9 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+import app.models  # noqa: F401  — register all models on Base.metadata
 from app.core.config import get_settings
 from app.db.base import Base
-
-# Import model modules here as they are added so autogenerate sees them.
-# from app.models import user, task, agent  # noqa: ERA001
 
 config = context.config
 config.set_main_option("sqlalchemy.url", str(get_settings().database_url))

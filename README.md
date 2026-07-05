@@ -185,8 +185,8 @@ make lint                                # ruff check + format check
 ### ✅ Stage 1 — Foundation
 FastAPI app factory · typed settings (pydantic-settings) · structlog JSON logging with request-ID middleware · async SQLAlchemy 2 + Alembic · Redis client lifecycle · K8s liveness/readiness probes · multi-stage non-root Dockerfile · Docker Compose (pgvector PG16 + Redis 7) · GitHub Actions CI · 9 passing unit tests.
 
-### 🔜 Stage 2 — Users, Auth & RBAC
-JWT access/refresh tokens · bcrypt · users table + first Alembic migration · role-based access control · repository pattern.
+### ✅ Stage 2 — Users, Auth & RBAC
+User model + first Alembic migration (native PG enum roles) · bcrypt password hashing · JWT access (15 min, stateless) + refresh (7 d, Redis-backed jti, single-use rotation) · logout revocation · RBAC via `require_roles` dependency · repository + service layers · 22 new tests (31 total).
 
 ### Planned
 Stage 3: LLM provider factory + first ReAct agent → Stage 4: Tasks API + Celery → Stage 5: LangGraph supervisor workflow → Stage 6: Memory (Redis + pgvector) → Stage 7: WebSocket streaming → Stage 8: Observability → Stage 9: K8s + AWS deployment.
