@@ -13,7 +13,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.db.base import Base, TimestampMixin, UUIDMixin
 
 
-class UserRole(str, enum.Enum):
+class UserRole(enum.StrEnum):
     """Authorization roles. Extend cautiously — every value is policy."""
 
     ADMIN = "admin"
@@ -31,7 +31,11 @@ class User(Base, UUIDMixin, TimestampMixin):
     hashed_password: Mapped[str] = mapped_column(String(128), nullable=False)
     full_name: Mapped[str] = mapped_column(String(200), nullable=False)
     role: Mapped[UserRole] = mapped_column(
-        Enum(UserRole, name="user_role", values_callable=lambda e: [x.value for x in e]),
+        Enum(
+            UserRole,
+            name="user_role",
+            values_callable=lambda e: [x.value for x in e],
+        ),
         default=UserRole.USER,
         nullable=False,
     )
