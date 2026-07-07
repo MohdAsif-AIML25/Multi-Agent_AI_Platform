@@ -1,7 +1,7 @@
 """In-memory fakes for unit tests (no Postgres/Redis required)."""
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from app.models.user import User
@@ -32,7 +32,7 @@ class FakeUserRepository:
         # Simulate server defaults that Postgres would fill in.
         user.id = uuid.uuid4()
         user.email = user.email.lower()
-        user.created_at = datetime.now(timezone.utc)
+                user.created_at = datetime.now(UTC)
         user.updated_at = user.created_at
         if user.is_active is None:
             user.is_active = True
