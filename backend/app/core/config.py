@@ -5,14 +5,14 @@ A single `get_settings()` accessor with `lru_cache` gives us a lazy
 singleton that is trivially overridable in tests via dependency injection.
 """
 
-from enum import Enum
+from enum import StrEnum
 from functools import lru_cache
 
 from pydantic import Field, PostgresDsn, RedisDsn, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class Environment(str, Enum):
+class Environment(StrEnum):
     """Deployment environment the app is running in."""
 
     LOCAL = "local"
